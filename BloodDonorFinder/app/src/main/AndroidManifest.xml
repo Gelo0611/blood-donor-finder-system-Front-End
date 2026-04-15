@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BloodDonorFinder"
+        android:usesCleartextTraffic="true">
+
+        <activity android:name=".activities.RegisterActivity" android:exported="true" />
+        <activity android:name=".activities.ApprovedDashboardActivity" />
+        <activity android:name=".activities.PendingDashboardActivity" />
+        <activity android:name=".activities.RejectedDashboardActivity" />
+        <activity android:name=".activities.SearchDonorsActivity" />
+        <activity android:name=".activities.BloodRequestActivity" />
+        <activity android:name=".activities.NotificationActivity" />
+        <activity android:name=".activities.ProfileActivity" />
+        <activity android:name=".activities.AvailabilityActivity" />
+        <activity android:name=".activities.RequesterDashboardActivity" />
+        <activity android:name=".activities.DonorListActivity" />
+        <activity android:name=".activities.SettingsActivity" />
+        <activity android:name=".activities.StatusActivity" />
+        <activity android:name=".activities.DonorDashboardActivity" />
+        <activity android:name=".activities.DonorRequestListActivity" />
+        <activity android:name=".activities.DonorRequestDetailsActivity" />
+        <activity android:name=".activities.ChangePasswordActivity" />
+        <activity android:name=".activities.ForgotPasswordActivity" />
+        <activity android:name=".activities.AboutUsActivity" />
+        <activity android:name=".activities.VerifyOtpActivity" />
+        <activity android:name=".activities.MyRequestsActivity" />
+        <activity android:name=".activities.DonationHistoryActivity" />
+        <activity android:name=".activities.ChatActivity" />
+        <activity android:name=".activities.ChatListActivity" />
+        <activity android:name=".activities.RequesterRequestDetailsActivity" />
+        <activity android:name=".activities.DonorPointsActivity" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>
