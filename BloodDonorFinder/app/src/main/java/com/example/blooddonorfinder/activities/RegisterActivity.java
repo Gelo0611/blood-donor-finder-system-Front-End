@@ -40,7 +40,8 @@ import retrofit2.Response;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    EditText etName, etEmail, etPassword, etPhone, etLocation;
+    EditText etFirstName, etMiddleName, etLastName, etSuffix, etAge;
+    EditText etEmail, etPassword, etPhone, etLocation;
     Spinner spinnerRole, spinnerBloodType;
     TextView txtTogglePassword, txtIdSelected, txtSelfieSelected, txtBloodTestSelected, txtGoLogin, txtDonorRules, txtTerms, txtPrivacy;
     CheckBox cbAgree, cbDonorEligibility;
@@ -60,7 +61,12 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        etName = findViewById(R.id.etName);
+        etFirstName = findViewById(R.id.etFirstName);
+        etMiddleName = findViewById(R.id.etMiddleName);
+        etLastName = findViewById(R.id.etLastName);
+        etSuffix = findViewById(R.id.etSuffix);
+        etAge = findViewById(R.id.etAge);
+
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         etPhone = findViewById(R.id.etPhone);
@@ -197,7 +203,12 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void registerUser() {
-        String name = etName.getText().toString().trim();
+        String firstName = etFirstName.getText().toString().trim();
+        String middleName = etMiddleName.getText().toString().trim();
+        String lastName = etLastName.getText().toString().trim();
+        String suffix = etSuffix.getText().toString().trim();
+        String age = etAge.getText().toString().trim();
+
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
         String role = spinnerRole.getSelectedItem().toString();
@@ -205,8 +216,24 @@ public class RegisterActivity extends AppCompatActivity {
         String phone = etPhone.getText().toString().trim();
         String location = etLocation.getText().toString().trim();
 
-        if (name.isEmpty() || email.isEmpty() || password.isEmpty() || phone.isEmpty() || location.isEmpty()) {
-            Toast.makeText(this, "Please complete all fields", Toast.LENGTH_LONG).show();
+        if (firstName.isEmpty() || lastName.isEmpty() || age.isEmpty() || email.isEmpty() || password.isEmpty() || phone.isEmpty() || location.isEmpty()) {
+            Toast.makeText(this, "Please complete all required fields", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!age.matches("\\d+")) {
+            Toast.makeText(this, "Age must be a valid number", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        int ageValue = Integer.parseInt(age);
+        if (ageValue < 18) {
+            Toast.makeText(this, "Age must be at least 18 years old", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!isValidPassword(password)) {
+            Toast.makeText(this, "Password must be 8+ characters, with 1 capital letter and 1 special character", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -240,7 +267,12 @@ public class RegisterActivity extends AppCompatActivity {
             File selfieFile = uriToFile(selfieImageUri, "selfie_image.jpg");
             File bloodTestFile = uriToFile(bloodTestImageUri, "blood_type_test_result.jpg");
 
-            RequestBody nameBody = RequestBody.create(MediaType.parse("text/plain"), name);
+            RequestBody firstNameBody = RequestBody.create(MediaType.parse("text/plain"), firstName);
+            RequestBody middleNameBody = RequestBody.create(MediaType.parse("text/plain"), middleName);
+            RequestBody lastNameBody = RequestBody.create(MediaType.parse("text/plain"), lastName);
+            RequestBody suffixBody = RequestBody.create(MediaType.parse("text/plain"), suffix);
+            RequestBody ageBody = RequestBody.create(MediaType.parse("text/plain"), age);
+
             RequestBody emailBody = RequestBody.create(MediaType.parse("text/plain"), email);
             RequestBody passwordBody = RequestBody.create(MediaType.parse("text/plain"), password);
             RequestBody roleBody = RequestBody.create(MediaType.parse("text/plain"), role);
@@ -258,7 +290,11 @@ public class RegisterActivity extends AppCompatActivity {
             MultipartBody.Part bloodTestPart = MultipartBody.Part.createFormData("blood_type_test_result", bloodTestFile.getName(), bloodTestRequestBody);
 
             RetrofitClient.getApiService().register(
-                    nameBody,
+                    firstNameBody,
+                    middleNameBody,
+                    lastNameBody,
+                    suffixBody,
+                    ageBody,
                     emailBody,
                     passwordBody,
                     roleBody,
@@ -314,6 +350,10 @@ public class RegisterActivity extends AppCompatActivity {
         }
     }
 
+    private boolean isValidPassword(String password) {
+        return password.matches("^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$");
+    }
+
     private File uriToFile(Uri uri, String fileName) throws Exception {
         InputStream inputStream = getContentResolver().openInputStream(uri);
         File tempFile = new File(getCacheDir(), fileName);
@@ -333,8 +373,9 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private String getFileName(Uri uri) {
-        String result = "Selected image";
+        String result = "Selected file";
         Cursor cursor = getContentResolver().query(uri, null, null, null, null);
+
         if (cursor != null) {
             int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
             if (cursor.moveToFirst() && nameIndex >= 0) {
@@ -342,6 +383,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
             cursor.close();
         }
+
         return result;
     }
 
@@ -355,11 +397,13 @@ public class RegisterActivity extends AppCompatActivity {
                         "5. Adequate hemoglobin level\n" +
                         "6. No recent major surgery\n" +
                         "7. Not pregnant or breastfeeding\n\n" +
+
                         "Temporary Deferral / Not Eligible Temporarily\n\n" +
                         "1. Donated blood within the last 3 months\n" +
                         "2. Recent illness, surgery, or tattoo/piercing\n" +
                         "3. Recent travel to high-risk infectious disease areas\n" +
                         "4. Recently took antibiotics, vaccines, or certain medications\n\n" +
+
                         "Permanent Deferral / Not Eligible\n\n" +
                         "1. HIV positive\n" +
                         "2. Hepatitis B or C positive\n" +

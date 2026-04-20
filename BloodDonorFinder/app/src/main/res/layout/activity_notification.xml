@@ -24,7 +24,7 @@
             android:padding="8dp"
             android:scaleType="centerInside"
             android:tint="#C62828"
-            android:contentDescription="Back"/>
+            android:contentDescription="Back" />
 
         <TextView
             android:id="@+id/txtNotificationHeader"
@@ -158,6 +158,17 @@
                         android:layout_marginTop="6dp" />
                 </LinearLayout>
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btnMarkAllAsRead"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Mark All as Read"
+                android:textAllCaps="false"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#C62828"
+                android:layout_marginBottom="14dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"

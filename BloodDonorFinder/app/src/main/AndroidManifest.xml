@@ -41,6 +41,7 @@
         <activity android:name=".activities.ChatListActivity" />
         <activity android:name=".activities.RequesterRequestDetailsActivity" />
         <activity android:name=".activities.DonorPointsActivity" />
+        <activity android:name=".activities.RedeemRewardActivity" />
 
         <activity
             android:name=".MainActivity"

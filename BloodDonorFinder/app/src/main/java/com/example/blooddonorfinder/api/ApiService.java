@@ -11,6 +11,7 @@ import com.example.blooddonorfinder.models.RegisterResponse;
 import com.example.blooddonorfinder.models.SendMessageResponse;
 import com.example.blooddonorfinder.models.UnreadCountResponse;
 import com.example.blooddonorfinder.models.User;
+import com.example.blooddonorfinder.models.RedeemRewardResponse;
 
 import java.util.List;
 
@@ -28,6 +29,7 @@ import retrofit2.http.Query;
 
 public interface ApiService {
 
+    // ================= LOGIN =================
     @FormUrlEncoded
     @POST("login")
     Call<LoginResponse> login(
@@ -35,17 +37,55 @@ public interface ApiService {
             @Field("password") String password
     );
 
+    // ================= REGISTER (UPDATED NA) =================
+    @Multipart
+    @POST("register")
+    Call<RegisterResponse> register(
+            @Part("first_name") RequestBody firstName,
+            @Part("middle_name") RequestBody middleName,
+            @Part("last_name") RequestBody lastName,
+            @Part("suffix") RequestBody suffix,
+            @Part("age") RequestBody age,
+            @Part("email") RequestBody email,
+            @Part("password") RequestBody password,
+            @Part("role") RequestBody role,
+            @Part("blood_type") RequestBody bloodType,
+            @Part("phone") RequestBody phone,
+            @Part("location") RequestBody location,
+            @Part MultipartBody.Part idImage,
+            @Part MultipartBody.Part selfieImage,
+            @Part MultipartBody.Part bloodTypeTestResult
+    );
+
+    // ================= REWARD SYSTEM =================
+    @FormUrlEncoded
+    @POST("redeem-reward")
+    Call<RedeemRewardResponse> redeemReward(
+            @Field("user_id") int userId
+    );
+
+    // ================= DONOR SEARCH =================
     @GET("donors/search")
     Call<List<User>> searchDonors(
             @Query("blood_type") String bloodType,
             @Query("location") String location
     );
 
+    // ================= NOTIFICATIONS =================
     @GET("notifications/{userId}")
     Call<List<NotificationItem>> getNotifications(
             @Path("userId") int userId
     );
 
+    @POST("notifications/{id}/read")
+    Call<GenericResponse> markNotificationAsRead(
+            @Path("id") int notificationId
+    );
+
+    @POST("notifications/mark-all-read/{userId}")
+    Call<GenericResponse> markAllNotificationsAsRead(@Path("userId") int userId);
+
+    // ================= DONOR AVAILABILITY =================
     @FormUrlEncoded
     @POST("donor/update-availability/{id}")
     Call<GenericResponse> updateAvailability(
@@ -53,6 +93,7 @@ public interface ApiService {
             @Field("availability") int availability
     );
 
+    // ================= BLOOD REQUEST =================
     @GET("blood-requests")
     Call<List<BloodRequestItem>> getBloodRequests();
 
@@ -104,21 +145,7 @@ public interface ApiService {
             @Field("request_id") int requestId
     );
 
-    @Multipart
-    @POST("register")
-    Call<RegisterResponse> register(
-            @Part("name") RequestBody name,
-            @Part("email") RequestBody email,
-            @Part("password") RequestBody password,
-            @Part("role") RequestBody role,
-            @Part("blood_type") RequestBody bloodType,
-            @Part("phone") RequestBody phone,
-            @Part("location") RequestBody location,
-            @Part MultipartBody.Part idImage,
-            @Part MultipartBody.Part selfieImage,
-            @Part MultipartBody.Part bloodTypeTestResult
-    );
-
+    // ================= PASSWORD =================
     @FormUrlEncoded
     @POST("change-password")
     Call<GenericResponse> changePassword(
@@ -143,6 +170,7 @@ public interface ApiService {
             @Field("phone") String phone
     );
 
+    // ================= OTP =================
     @FormUrlEncoded
     @POST("send-register-otp")
     Call<GenericResponse> sendRegisterOtp(
@@ -190,6 +218,7 @@ public interface ApiService {
             @Field("confirm_password") String confirmPassword
     );
 
+    // ================= PROFILE =================
     @Multipart
     @POST("upload-profile-picture")
     Call<GenericResponse> uploadProfilePicture(
@@ -202,6 +231,7 @@ public interface ApiService {
             @Path("id") int userId
     );
 
+    // ================= CHAT =================
     @FormUrlEncoded
     @POST("chat/conversation")
     Call<ConversationResponse> getOrCreateConversation(
@@ -238,10 +268,5 @@ public interface ApiService {
     Call<GenericResponse> markConversationAsRead(
             @Path("conversationId") int conversationId,
             @Field("user_id") int userId
-    );
-
-    @POST("notifications/{id}/read")
-    Call<GenericResponse> markNotificationAsRead(
-            @Path("id") int notificationId
     );
 }

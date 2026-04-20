@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -29,6 +30,7 @@ public class NotificationActivity extends AppCompatActivity {
     private ListView listViewNotifications;
     private TextView txtNotifCount, txtUnreadAlerts, txtTotalAlerts, txtEmptyState;
     private ImageButton btnBack;
+    private Button btnMarkAllAsRead;
 
     private int userId = -1;
     private List<NotificationItem> currentNotifications;
@@ -82,10 +84,13 @@ public class NotificationActivity extends AppCompatActivity {
         txtTotalAlerts = findViewById(R.id.txtTotalAlerts);
         txtEmptyState = findViewById(R.id.txtEmptyState);
         btnBack = findViewById(R.id.btnBack);
+        btnMarkAllAsRead = findViewById(R.id.btnMarkAllAsRead);
     }
 
     private void setupListeners() {
         btnBack.setOnClickListener(v -> finish());
+
+        btnMarkAllAsRead.setOnClickListener(v -> markAllNotificationsAsRead());
 
         listViewNotifications.setOnItemClickListener((parent, view, position, id) -> {
             if (currentNotifications == null || position < 0 || position >= currentNotifications.size()) {
@@ -122,6 +127,59 @@ public class NotificationActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<GenericResponse> call, Throwable t) {
+                    }
+                });
+    }
+
+    private void markAllNotificationsAsRead() {
+        if (currentNotifications == null || currentNotifications.isEmpty()) {
+            Toast.makeText(this, "No notifications found.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        boolean hasUnread = false;
+        for (NotificationItem item : currentNotifications) {
+            if (item.getIs_read() == 0) {
+                hasUnread = true;
+                break;
+            }
+        }
+
+        if (!hasUnread) {
+            Toast.makeText(this, "All notifications are already read.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        btnMarkAllAsRead.setEnabled(false);
+
+        RetrofitClient.getApiService().markAllNotificationsAsRead(userId)
+                .enqueue(new Callback<GenericResponse>() {
+                    @Override
+                    public void onResponse(Call<GenericResponse> call, Response<GenericResponse> response) {
+                        btnMarkAllAsRead.setEnabled(true);
+
+                        if (response.isSuccessful() && response.body() != null) {
+                            for (NotificationItem item : currentNotifications) {
+                                item.setIs_read(1);
+                            }
+
+                            NotificationAdapter adapter = (NotificationAdapter) listViewNotifications.getAdapter();
+                            if (adapter != null) {
+                                adapter.notifyDataSetChanged();
+                            }
+
+                            updateNotificationCounters();
+                            Toast.makeText(NotificationActivity.this, "All notifications marked as read.", Toast.LENGTH_SHORT).show();
+                            loadNotifications();
+                        } else {
+                            Toast.makeText(NotificationActivity.this, "Failed to mark all as read.", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<GenericResponse> call, Throwable t) {
+                        btnMarkAllAsRead.setEnabled(true);
+                        Toast.makeText(NotificationActivity.this, "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
     }
@@ -211,6 +269,8 @@ public class NotificationActivity extends AppCompatActivity {
                             txtNotifCount.setText(String.valueOf(totalCount));
                             txtUnreadAlerts.setText(String.valueOf(unreadCount));
                             txtTotalAlerts.setText(String.valueOf(totalCount));
+
+                            btnMarkAllAsRead.setVisibility(notifications.isEmpty() ? View.GONE : View.VISIBLE);
 
                             if (notifications.isEmpty()) {
                                 txtEmptyState.setVisibility(View.VISIBLE);

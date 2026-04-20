@@ -102,6 +102,29 @@
                     android:progress="0"
                     android:progressTint="#FFFFFF"
                     android:progressBackgroundTint="#80FFFFFF" />
+
+                <TextView
+                    android:id="@+id/txtRewardHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Reach 150 points to unlock your reward 🎁"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:layout_marginTop="12dp" />
+
+                <Button
+                    android:id="@+id/btnRedeemReward"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="#FFFFFF"
+                    android:text="Redeem Reward"
+                    android:textAllCaps="false"
+                    android:textColor="#C62828"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout

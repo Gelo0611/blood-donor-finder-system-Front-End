@@ -1,7 +1,10 @@
 package com.example.blooddonorfinder.activities;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -13,11 +16,12 @@ import com.example.blooddonorfinder.R;
 
 public class DonorPointsActivity extends AppCompatActivity {
 
-    private TextView txtPointsValue, txtRankValue, txtProgressMessage, txtProgressPercent, txtRankBadge;
+    private TextView txtPointsValue, txtRankValue, txtProgressMessage, txtProgressPercent, txtRankBadge, txtRewardHint;
     private TextView txtRankNewDonor, txtRankActiveDonor, txtRankLifesaver,
             txtRankBloodChampion, txtRankEliteDonor, txtRankHeroDonor;
     private ImageButton btnBack;
     private ProgressBar progressHero;
+    private Button btnRedeemReward;
 
     private LinearLayout cardNewDonor, cardActiveDonor, cardLifesaver,
             cardBloodChampion, cardEliteDonor, cardHeroDonor;
@@ -28,12 +32,14 @@ public class DonorPointsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_donor_points);
 
         btnBack = findViewById(R.id.btnBack);
+        btnRedeemReward = findViewById(R.id.btnRedeemReward);
 
         txtPointsValue = findViewById(R.id.txtPointsValue);
         txtRankValue = findViewById(R.id.txtRankValue);
         txtProgressMessage = findViewById(R.id.txtProgressMessage);
         txtProgressPercent = findViewById(R.id.txtProgressPercent);
         txtRankBadge = findViewById(R.id.txtRankBadge);
+        txtRewardHint = findViewById(R.id.txtRewardHint);
 
         txtRankNewDonor = findViewById(R.id.txtRankNewDonor);
         txtRankActiveDonor = findViewById(R.id.txtRankActiveDonor);
@@ -52,6 +58,11 @@ public class DonorPointsActivity extends AppCompatActivity {
         cardHeroDonor = findViewById(R.id.cardHeroDonor);
 
         btnBack.setOnClickListener(v -> finish());
+
+        btnRedeemReward.setOnClickListener(v -> {
+            Intent intent = new Intent(DonorPointsActivity.this, RedeemRewardActivity.class);
+            startActivity(intent);
+        });
 
         loadPointsData();
     }
@@ -79,6 +90,7 @@ public class DonorPointsActivity extends AppCompatActivity {
         setRankBadge(rank);
         highlightCurrentRank(rank);
         highlightCurrentBadge(rank);
+        setRewardHintAndButton(donorPoints);
     }
 
     private void setProgressSection(int points) {
@@ -92,6 +104,35 @@ public class DonorPointsActivity extends AppCompatActivity {
 
     private void setRankBadge(String rank) {
         txtRankBadge.setText(rank.toUpperCase());
+    }
+
+    private void setRewardHintAndButton(int points) {
+        if (points >= 150) {
+            btnRedeemReward.setVisibility(Button.VISIBLE);
+            txtRewardHint.setText("🎉 Congratulations! You unlocked your reward. Redeem it now!");
+            txtRewardHint.setTextColor(Color.WHITE);
+            return;
+        }
+
+        btnRedeemReward.setVisibility(Button.GONE);
+
+        int remaining = 150 - points;
+
+        if (points >= 140) {
+            txtRewardHint.setText("🔥 Almost there! Just " + remaining + " more points to unlock your reward!");
+        } else if (points >= 100) {
+            txtRewardHint.setText("🎁 Reach 150 points to unlock your Hero Donor reward. Only " + remaining + " points left!");
+        } else if (points >= 60) {
+            txtRewardHint.setText("Keep donating! Earn " + remaining + " more points to unlock your reward 🎁");
+        } else if (points >= 30) {
+            txtRewardHint.setText("Great progress! Reach 150 points to unlock a reward 🎁");
+        } else if (points >= 10) {
+            txtRewardHint.setText("You are on your way! Keep earning points to unlock your reward 🎁");
+        } else {
+            txtRewardHint.setText("Start earning points and reach 150 to unlock your reward 🎁");
+        }
+
+        txtRewardHint.setTextColor(Color.WHITE);
     }
 
     private void highlightCurrentRank(String rank) {
@@ -176,18 +217,11 @@ public class DonorPointsActivity extends AppCompatActivity {
     }
 
     private String getProgressMessage(int points) {
-        if (points >= 150) {
-            return "You reached the highest rank!";
-        } else if (points >= 100) {
-            return "Earn " + (150 - points) + " points to become a Hero Donor";
-        } else if (points >= 60) {
-            return "Earn " + (100 - points) + " points to become Elite Donor";
-        } else if (points >= 30) {
-            return "Earn " + (60 - points) + " points to become Blood Champion";
-        } else if (points >= 10) {
-            return "Earn " + (30 - points) + " points to become Lifesaver";
-        } else {
-            return "Earn " + (10 - points) + " points to become Active Donor";
-        }
+        if (points >= 150) return "You reached Hero Donor. You can now redeem your reward.";
+        if (points >= 100) return "Earn " + (150 - points) + " points to become a Hero Donor";
+        if (points >= 60) return "Earn " + (100 - points) + " points to become an Elite Donor";
+        if (points >= 30) return "Earn " + (60 - points) + " points to become a Blood Champion";
+        if (points >= 10) return "Earn " + (30 - points) + " points to become a Lifesaver";
+        return "Earn " + (10 - points) + " points to become an Active Donor";
     }
 }
